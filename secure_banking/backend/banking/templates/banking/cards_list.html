@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Your Cards</h2>
+  <p><a href="{% url 'add_card' %}">Add a new card</a></p>
+  <ul>
+    {% for card in cards %}
+      <li>{{ card.cardholder_name }} - ****{{ card.last4 }} ({{ card.card_type }})</li>
+    {% empty %}
+      <li>No cards added yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
