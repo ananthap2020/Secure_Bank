@@ -1,0 +1,94 @@
+{% extends "banking/base.html" %}
+
+{% block title %}Login - Secure Banking{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8">
+    <div>
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        Sign in to your account
+      </h2>
+    </div>
+    <form class="mt-8 space-y-6" method="post">
+      {% csrf_token %}
+      <div class="rounded-md shadow-sm -space-y-px">
+        <div>
+          <label for="username" class="sr-only">Username</label>
+          <input id="username" name="username" type="text" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" placeholder="Username" value="{{ form.username.value|default:'' }}">
+        </div>
+        <div>
+          <label for="password" class="sr-only">Password</label>
+          <input id="password" name="password" type="password" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" placeholder="Password">
+        </div>
+      </div>
+
+      {% if form.errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+          <strong class="font-bold">Error!</strong>
+          <span class="block sm:inline">{{ form.non_field_errors|default:"Please enter a correct username and password." }}</span>
+        </div>
+      {% endif %}
+
+      <div>
+        <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+          Sign in
+        </button>
+      </div>
+      
+      <!-- Fingerprint Login Section -->
+      <div class="mt-6 text-center">
+        <p class="text-sm text-gray-500 mb-3">Or</p>
+        <button type="button" id="fingerprint-login-btn" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500" onclick="window.location.href='{% url 'fingerprint_login' %}'">
+          🔒 Login with Fingerprint
+        </button>
+        <div id="fingerprint-status" class="mt-2 text-sm"></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const usernameInput = document.getElementById('username');
+  const statusDiv = document.getElementById('fingerprint-status');
+  
+  // Check WebAuthn compatibility
+  if (!window.PublicKeyCredential) {
+    statusDiv.innerHTML = '<span class="text-red-600">❌ Fingerprint login not supported in this browser</span>';
+    return;
+  }
+  
+  if (!window.isSecureContext) {
+    statusDiv.innerHTML = '<span class="text-yellow-600">⚠️ Fingerprint login requires HTTPS</span>';
+    return;
+  }
+  
+  // Check if user has fingerprint registered when they type username
+  usernameInput.addEventListener('blur', async function() {
+    const username = usernameInput.value.trim();
+    if (!username) return;
+    
+    try {
+      const response = await fetch(`/fingerprint/check/${username}/`);
+      const data = await response.json();
+      
+      if (data.registered) {
+        statusDiv.innerHTML = '<span class="text-green-600">✅ Fingerprint available</span>';
+      } else {
+        statusDiv.innerHTML = '<span class="text-blue-600">ℹ️ Fingerprint not registered</span>';
+      }
+    } catch (error) {
+      statusDiv.innerHTML = '<span class="text-gray-600">❓ Unable to check fingerprint status</span>';
+    }
+  });
+  
+  // Clear status when username is cleared
+  usernameInput.addEventListener('input', function() {
+    if (!usernameInput.value.trim()) {
+      statusDiv.innerHTML = '';
+    }
+  });
+});
+</script>
+{% endblock %}

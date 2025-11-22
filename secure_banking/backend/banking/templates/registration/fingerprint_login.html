@@ -1,0 +1,342 @@
+{% extends "banking/base.html" %}
+
+{% block title %}Fingerprint Login - Secure Banking{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card mt-5">
+                <div class="card-header text-center">
+                    <h3>🔐 Fingerprint Login</h3>
+                </div>
+                <div class="card-body">
+                    <div id="fingerprint-login-container">
+                        <!-- Step 1: Username Input -->
+                        <div id="username-step" class="login-step">
+                            <h5 class="mb-3">Step 1: Enter Username</h5>
+                            <form id="fingerprint-username-form">
+                                <div class="form-group mb-3">
+                                    <label for="fingerprint-username">Username:</label>
+                                    <input type="text" id="fingerprint-username" class="form-control" required>
+                                    <div class="invalid-feedback" id="username-error"></div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Continue to Fingerprint Scan</button>
+                            </form>
+                        </div>
+
+                        <!-- Step 2: Fingerprint Scan -->
+                        <div id="fingerprint-step" class="login-step d-none">
+                            <h5 class="mb-3">Step 2: Scan Your Fingerprint</h5>
+                            <div class="text-center mb-4">
+                                <div class="fingerprint-icon mb-3">
+                                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <path d="M12 1v6m0 10v6m11-7h-6M7 12H1"/>
+                                    </svg>
+                                </div>
+                                <p class="mb-3">Place your finger on the fingerprint scanner</p>
+                                <button id="scan-fingerprint-btn" class="btn btn-success btn-lg mb-3">
+                                    <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                    Scan Fingerprint
+                                </button>
+                                <div id="fingerprint-status" class="mt-3"></div>
+                            </div>
+                            <button id="back-to-username" class="btn btn-secondary">← Back</button>
+                        </div>
+
+                        <!-- Registration Prompt -->
+                        <div id="registration-prompt" class="d-none mt-4 p-3 bg-light rounded">
+                            <h6>🤔 Don't have fingerprint registered?</h6>
+                            <p class="small">It looks like you haven't registered your fingerprint yet.</p>
+                            <a href="{% url 'fingerprint_register_page' %}" class="btn btn-outline-primary btn-sm">Register Fingerprint</a>
+                        </div>
+                    </div>
+
+                    <!-- Error Messages -->
+                    <div id="error-container" class="alert alert-danger d-none mt-3">
+                        <strong>Error:</strong> <span id="error-message"></span>
+                    </div>
+
+                    <!-- Success Messages -->
+                    <div id="success-container" class="alert alert-success d-none mt-3">
+                        <strong>Success!</strong> <span id="success-message"></span>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{% url 'login' %}" class="btn btn-link">← Back to Regular Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.login-step {
+    transition: all 0.3s ease;
+}
+
+.fingerprint-icon {
+    color: #28a745;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const usernameStep = document.getElementById('username-step');
+    const fingerprintStep = document.getElementById('fingerprint-step');
+    const registrationPrompt = document.getElementById('registration-prompt');
+    const usernameForm = document.getElementById('fingerprint-username-form');
+    const scanButton = document.getElementById('scan-fingerprint-btn');
+    const backButton = document.getElementById('back-to-username');
+    const errorContainer = document.getElementById('error-container');
+    const errorMessage = document.getElementById('error-message');
+    const successContainer = document.getElementById('success-container');
+    const successMessage = document.getElementById('success-message');
+    const fingerprintStatus = document.getElementById('fingerprint-status');
+
+    let currentUsername = '';
+
+    // Step 1: Handle username submission
+    usernameForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const usernameInput = document.getElementById('fingerprint-username');
+        const username = usernameInput.value.trim();
+
+        if (!username) {
+            showError('Please enter a username');
+            usernameInput.focus();
+            return;
+        }
+
+        try {
+            // Check if user has fingerprint registered
+            const response = await fetch(`/fingerprint/check/${username}/`);
+            const data = await response.json();
+
+            if (!data.registered) {
+                // User doesn't have fingerprint registered
+                showRegistrationPrompt();
+                return;
+            }
+
+            currentUsername = username;
+            showFingerprintStep();
+            
+        } catch (error) {
+            showError('Unable to check fingerprint status. Please try again.');
+            console.error('Error checking fingerprint status:', error);
+        }
+    });
+
+    // Step 2: Handle fingerprint scanning
+    scanButton.addEventListener('click', async function() {
+        if (!currentUsername) {
+            showError('Username not found. Please go back and enter your username.');
+            return;
+        }
+
+        await performFingerprintLogin();
+    });
+
+    // Back button functionality
+    backButton.addEventListener('click', function() {
+        showUsernameStep();
+    });
+
+    async function performFingerprintLogin() {
+        scanButton.disabled = true;
+        scanButton.querySelector('.spinner-border').classList.remove('d-none');
+        fingerprintStatus.innerHTML = '<div class="text-info">🔍 Scanning fingerprint...</div>';
+
+        try {
+            // Check if WebAuthn is supported and available
+            if (!window.PublicKeyCredential) {
+                throw new Error('WebAuthn is not supported in your browser. Please use a modern browser or use regular login.');
+            }
+
+            if (!window.isSecureContext) {
+                throw new Error('Fingerprint login requires a secure HTTPS connection.');
+            }
+
+            // Get authentication challenge from server
+            const response = await fetch('/fingerprint/login/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ 
+                    action: 'get_challenge',
+                    username: currentUsername 
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to get authentication options from server.');
+            }
+
+            const options = await response.json();
+            
+            // Convert base64 strings to ArrayBuffers
+            const credentialRequestOptions = {
+                ...options,
+                challenge: base64ToArrayBuffer(options.challenge),
+                allowCredentials: options.allowCredentials.map(cred => ({
+                    ...cred,
+                    id: base64ToArrayBuffer(cred.id)
+                }))
+            };
+
+            // Request credential from authenticator
+            const credential = await navigator.credentials.get({
+                publicKey: credentialRequestOptions
+            });
+
+            if (!credential) {
+                throw new Error('No credential received. Please try again.');
+            }
+
+            // Send credential to server for verification
+            const verificationResponse = await fetch('/fingerprint/login/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    action: 'verify',
+                    username: currentUsername,
+                    assertion: JSON.stringify({
+                        id: credential.id,
+                        rawId: arrayBufferToBase64(credential.rawId),
+                        response: {
+                            authenticatorData: arrayBufferToBase64(credential.response.authenticatorData),
+                            clientDataJSON: arrayBufferToBase64(credential.response.clientDataJSON),
+                            signature: arrayBufferToBase64(credential.response.signature),
+                            userHandle: credential.response.userHandle ? arrayBufferToBase64(credential.response.userHandle) : null
+                        },
+                        type: credential.type
+                    })
+                })
+            });
+
+            const verificationData = await verificationResponse.json();
+
+            if (verificationData.success) {
+                showSuccess('Fingerprint login successful! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = verificationData.redirect_url || '/dashboard/';
+                }, 1500);
+            } else {
+                throw new Error(verificationData.error || 'Fingerprint verification failed.');
+            }
+
+        } catch (error) {
+            let errorMsg = 'Fingerprint login failed. ';
+            
+            if (error.name === 'NotAllowedError') {
+                errorMsg += 'Permission denied. Please allow fingerprint access and try again.';
+            } else if (error.name === 'NotSupportedError') {
+                errorMsg += 'Your device or browser does not support fingerprint authentication.';
+            } else if (error.name === 'SecurityError') {
+                errorMsg += 'Security error: This feature requires HTTPS or localhost.';
+            } else if (error.name === 'InvalidStateError') {
+                errorMsg += 'No registered fingerprint found for this device.';
+            } else {
+                errorMsg += error.message || 'Please try again or use regular login.';
+            }
+            
+            showError(errorMsg);
+            console.error('Fingerprint login error:', error);
+        } finally {
+            scanButton.disabled = false;
+            scanButton.querySelector('.spinner-border').classList.add('d-none');
+        }
+    }
+
+    function showUsernameStep() {
+        usernameStep.classList.remove('d-none');
+        fingerprintStep.classList.add('d-none');
+        registrationPrompt.classList.add('d-none');
+        hideMessages();
+        currentUsername = '';
+    }
+
+    function showFingerprintStep() {
+        usernameStep.classList.add('d-none');
+        fingerprintStep.classList.remove('d-none');
+        registrationPrompt.classList.add('d-none');
+        hideMessages();
+        fingerprintStatus.innerHTML = '<div class="text-muted">👆 Click the button to scan your fingerprint</div>';
+    }
+
+    function showRegistrationPrompt() {
+        usernameStep.classList.add('d-none');
+        fingerprintStep.classList.add('d-none');
+        registrationPrompt.classList.remove('d-none');
+        hideMessages();
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorContainer.classList.remove('d-none');
+        successContainer.classList.add('d-none');
+    }
+
+    function showSuccess(message) {
+        successMessage.textContent = message;
+        successContainer.classList.remove('d-none');
+        errorContainer.classList.add('d-none');
+    }
+
+    function hideMessages() {
+        errorContainer.classList.add('d-none');
+        successContainer.classList.add('d-none');
+    }
+
+    // Helper functions
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function base64ToArrayBuffer(base64) {
+        const binaryString = window.atob(base64);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    function arrayBufferToBase64(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        return window.btoa(binary);
+    }
+});
+</script>
+{% endblock %}

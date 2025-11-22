@@ -1,0 +1,209 @@
+{% extends "banking/base.html" %}
+{% load static %}
+
+{% block title %}Log in — SecureBank{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center py-12 px-4">
+  <div class="max-w-md w-full bg-white rounded-xl shadow p-8">
+    <h2 class="text-2xl font-bold mb-4">Log in to your account</h2>
+  <form method="post" action="{% url 'login' %}" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Username</label>
+        <input name="username" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Password</label>
+        <input name="password" type="password" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" />
+      </div>
+      <div class="flex items-center justify-between">
+          <div class="text-sm"><a href="{% url 'password_reset' %}" class="text-red-600 hover:underline">Forgot password?</a></div>
+        </div>
+      <button type="submit" class="w-full px-4 py-2 bg-red-600 text-white rounded-md">Sign in</button>
+      
+      <!-- Fingerprint Login Section -->
+      <div class="mt-6 text-center">
+        <p class="text-sm text-gray-500 mb-3">Or</p>
+        <button id="fingerprint-login-btn" type="button" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500" >
+          🔒 Login with Fingerprint
+        </button>
+        <div id="fingerprint-status" class="mt-2 text-sm"></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const button = document.getElementById('fingerprint-login-btn');
+  const statusDiv = document.getElementById('fingerprint-status');
+  
+  button.addEventListener('click', async function() {
+    button.disabled = true;
+    statusDiv.className = 'mt-2 text-sm text-blue-600';
+    statusDiv.textContent = 'Initializing fingerprint reader...';
+    
+    try {
+      // Enhanced WebAuthn compatibility check
+      if (!window.PublicKeyCredential) {
+        throw new Error('Fingerprint authentication is not supported in this browser. Please use Chrome, Firefox, Safari, or Edge with WebAuthn support.');
+      }
+      
+      // Check if we're in a secure context (required for WebAuthn)
+      if (!window.isSecureContext) {
+        throw new Error('Fingerprint authentication requires a secure connection (HTTPS). This feature may not work in development environments without proper SSL certificates.');
+      }
+      
+      // Check if WebAuthn API is fully available
+      if (!navigator.credentials || !navigator.credentials.get) {
+        throw new Error('WebAuthn API is not fully available. Please ensure your browser supports modern authentication standards.');
+      }
+      
+      // Get username from form with better error handling
+      const usernameInput = document.querySelector('input[name="username"]');
+      if (!usernameInput) {
+        throw new Error('Username field not found. Please refresh the page and try again.');
+      }
+      
+      const username = usernameInput.value.trim();
+      if (!username) {
+        usernameInput.focus();
+        throw new Error('Please enter your username first');
+      }
+      
+      statusDiv.textContent = 'Checking fingerprint registration...';
+      
+      // First, check if fingerprint is registered for this user
+      const checkResponse = await fetch(`/fingerprint/check/${encodeURIComponent(username)}/`);
+      
+      if (!checkResponse.ok) {
+        throw new Error('Failed to check fingerprint status. Server responded with: ' + checkResponse.status);
+      }
+      
+      const checkResult = await checkResponse.json();
+      
+      if (!checkResult.registered) {
+        window.location.href = '{% url "fingerprint_register_page" %}';
+        return;
+      }
+      
+      // Generate a proper challenge from server
+      const challengeResponse = await fetch('/fingerprint/login/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          action: 'get_challenge',
+          username: username
+        })
+      });
+      
+      if (!challengeResponse.ok) {
+        throw new Error('Failed to get authentication challenge from server');
+      }
+      
+      const challengeData = await challengeResponse.json();
+      
+      if (!challengeData.success) {
+        throw new Error(challengeData.error || 'Failed to get authentication challenge');
+      }
+      
+      // Create credential request options with server-provided challenge
+      let credentialRequestOptions;
+      try {
+        credentialRequestOptions = {
+          publicKey: {
+            challenge: Uint8Array.from(atob(challengeData.challenge), c => c.charCodeAt(0)),
+            allowCredentials: [{
+              id: Uint8Array.from(atob(challengeData.credential_id), c => c.charCodeAt(0)),
+              type: 'public-key',
+              transports: ['internal', 'hybrid']
+            }],
+            timeout: 60000,
+            userVerification: 'preferred',
+            rpId: 'localhost'
+          }
+        };
+      } catch (error) {
+        throw new Error('Failed to create credential request: ' + error.message);
+      }
+      
+      statusDiv.textContent = 'Please authenticate with your fingerprint...';
+      
+      // Request credential from authenticator
+      let assertion;
+      try {
+        assertion = await navigator.credentials.get(credentialRequestOptions);
+      } catch (error) {
+        if (error.name === 'NotAllowedError') {
+          throw new Error('Fingerprint authentication was cancelled or denied. Please try again.');
+        } else if (error.name === 'NotSupportedError') {
+          throw new Error('This device does not support fingerprint authentication.');
+        } else if (error.name === 'SecurityError') {
+          throw new Error('Security error: ' + error.message + '. This may be due to an insecure connection or invalid domain.');
+        } else {
+          throw new Error('Failed to get credential: ' + error.message);
+        }
+      }
+      
+      if (!assertion) {
+        throw new Error('No credential found. Please ensure your fingerprint is properly registered.');
+      }
+      
+      statusDiv.textContent = 'Verifying fingerprint...';
+      
+      // Convert assertion to base64 string for verification
+      const assertionData = {
+        id: assertion.id,
+        rawId: btoa(String.fromCharCode(...new Uint8Array(assertion.rawId))),
+        response: {
+          authenticatorData: btoa(String.fromCharCode(...new Uint8Array(assertion.response.authenticatorData))),
+          clientDataJSON: btoa(String.fromCharCode(...new Uint8Array(assertion.response.clientDataJSON))),
+          signature: btoa(String.fromCharCode(...new Uint8Array(assertion.response.signature))),
+          userHandle: assertion.response.userHandle ? btoa(String.fromCharCode(...new Uint8Array(assertion.response.userHandle))) : null,
+        },
+        type: assertion.type
+      };
+      
+      // Send assertion to server for verification
+      const verifyResponse = await fetch('/fingerprint/login/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          action: 'verify',
+          username: username,
+          fingerprint_data: JSON.stringify(assertionData)
+        })
+      });
+      
+      const result = await verifyResponse.json();
+      
+      if (result.success) {
+        statusDiv.className = 'mt-2 text-sm text-green-600';
+        statusDiv.textContent = 'Login successful! Redirecting...';
+        
+        // Redirect to home after successful login
+        setTimeout(() => {
+          window.location.href = result.redirect_url || '/';
+        }, 1500);
+      } else {
+        throw new Error(result.error || 'Fingerprint authentication failed');
+      }
+      
+    } catch (error) {
+      statusDiv.className = 'mt-2 text-sm text-red-600';
+      statusDiv.textContent = 'Error: ' + error.message;
+      
+      console.error('Fingerprint login error:', error);
+      button.disabled = false;
+    }
+  });
+});
+</script>
+{% endblock %}

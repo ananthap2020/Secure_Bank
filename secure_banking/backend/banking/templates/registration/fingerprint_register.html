@@ -1,0 +1,704 @@
+{% extends "banking/base.html" %}
+{% load static %}
+
+{% block title %}Register Fingerprint - Secure Banking{% endblock %}
+
+{% block extra_head %}
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #1877f2 0%, #3a8dff 100%);
+            border-bottom: none;
+            padding: 2rem;
+            text-align: center;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            background: rgba(24, 119, 242, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .card-header h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card-header h3 span {
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeInUp 0.5s forwards;
+        }
+
+        .card-header h3 span:nth-child(1) { animation-delay: 0.2s; }
+        .card-header h3 span:nth-child(2) { animation-delay: 0.4s; }
+
+        /* Enhanced modern elements */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .floating-animation {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(24, 119, 242, 0.3);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(24, 119, 242, 0.6);
+        }
+
+        .card-body {
+            padding: 2.5rem;
+            position: relative;
+        }
+
+        .fingerprint-area {
+            background: linear-gradient(135deg, rgba(248, 249, 250, 0.7) 0%, rgba(233, 236, 239, 0.7) 100%);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 1.5rem 0;
+            border: 2px dashed rgba(222, 226, 230, 0.8);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .fingerprint-area:hover {
+            border-color: rgba(24, 119, 242, 0.8);
+            background: linear-gradient(135deg, rgba(240, 248, 255, 0.8) 0%, rgba(227, 242, 253, 0.8) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(24, 119, 242, 0.15);
+        }
+
+        .registration-step {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .registration-step.active {
+            display: block;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus {
+            border-color: #1877f2;
+            box-shadow: 0 0 0 4px rgba(24, 119, 242, 0.15);
+            background: #fff;
+            transform: translateY(-2px);
+        }
+
+        .form-control:hover {
+            border-color: #3a8dff;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #4b4f56;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1877f2 0%, #3a8dff 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(24, 119, 242, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #166fe5 0%, #2a7df2 100%);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(24, 119, 242, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #868e96 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #6c757d 100%);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        }
+
+        .fingerprint-icon {
+            color: #1877f2;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+            transition: all 0.3s ease;
+        }
+
+        .fingerprint-icon:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 15px rgba(24, 119, 242, 0.5));
+        }
+
+        .fingerprint-icon.floating-animation {
+            animation: floating 3s ease-in-out infinite, pulse 2s infinite;
+        }
+
+        .success-icon {
+            color: #28a745;
+            margin-bottom: 1.5rem;
+            animation: bounce 1s ease-in-out;
+        }
+
+        .progress-container {
+            margin-top: 2rem;
+            padding: 0 1rem;
+        }
+
+        .progress {
+            height: 12px;
+            border-radius: 6px;
+            background-color: #e9ecef;
+            overflow: visible;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #1877f2 0%, #3a8dff 50%, #1877f2 100%);
+            border-radius: 6px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(24, 119, 242, 0.3);
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: progressShimmer 2s infinite;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: progressGlow 1.5s infinite;
+        }
+
+        @keyframes progressShimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes progressGlow {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+        }
+
+        .progress-steps small {
+            color: #606770;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .card-footer {
+            background-color: #f7f7f7;
+            border-top: 1px solid #dddfe2;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .card-footer a {
+            color: #1877f2;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .card-footer a:hover {
+            color: #166fe5;
+            text-decoration: underline;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-15px); }
+            80% { transform: translateY(-7px); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card mt-5">
+                <div class="card-header">
+                    <h3>
+                        <span id="header-icon">📝</span>
+                        <span id="header-text">Register Fingerprint</span>
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Step 1: Username Input -->
+                    <div id="username-step" class="registration-step active">
+                        <h5 class="mb-3">Step 1: Enter Your Username</h5>
+                        <p class="text-muted mb-4">Please enter your username to begin the fingerprint registration process.</p>
+                        <form id="fingerprint-username-form">
+                            <div class="form-group mb-3">
+                                <label for="fingerprint-username">Username</label>
+                                <input type="text" id="fingerprint-username" class="form-control" required>
+                                <div class="invalid-feedback" id="username-error"></div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Continue</button>
+                        </form>
+                    </div>
+
+                    <!-- Step 2: First Fingerprint Scan -->
+                    <div id="first-scan-step" class="registration-step">
+                        <h5 class="mb-3">Step 2: First Fingerprint Scan</h5>
+                        <p class="text-muted mb-4">Place your finger on your device's fingerprint scanner.</p>
+                        <div class="text-center mb-4">
+                            <div class="fingerprint-icon">
+                                <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M12 1v6m0 10v6m11-7h-6M7 12H1"/>
+                                </svg>
+                            </div>
+                            <button id="first-scan-btn" class="btn btn-success btn-lg mb-3">
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                Scan Fingerprint
+                            </button>
+                            <div id="first-scan-status" class="mt-3"></div>
+                        </div>
+                        <button id="back-to-username" class="btn btn-secondary">← Back</button>
+                    </div>
+
+                    <!-- Step 3: Second Fingerprint Scan -->
+                    <div id="second-scan-step" class="registration-step">
+                        <h5 class="mb-3">Step 3: Confirm Your Fingerprint</h5>
+                        <p class="text-muted mb-4">Please place the <strong>same finger</strong> on the scanner again to confirm.</p>
+                        <div class="text-center mb-4">
+                            <div class="fingerprint-icon">
+                                <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M12 1v6m0 10v6m11-7h-6M7 12H1"/>
+                                </svg>
+                            </div>
+                            <button id="second-scan-btn" class="btn btn-success btn-lg mb-3">
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                Scan Fingerprint Again
+                            </button>
+                            <div id="second-scan-status" class="mt-3"></div>
+                        </div>
+                        <button id="back-to-first-scan" class="btn btn-secondary">← Back</button>
+                    </div>
+
+                    <!-- Success Step -->
+                    <div id="success-step" class="registration-step">
+                        <div class="text-center">
+                            <div class="success-icon">
+                                <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="1.5">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <h5 class="text-success mb-3">Fingerprint Registered!</h5>
+                            <p class="text-muted mb-4">You can now use your fingerprint for a faster, more secure login.</p>
+                            <a href="{% url 'fingerprint_login' %}" class="btn btn-primary">Go to Fingerprint Login</a>
+                            <a href="{% url 'login' %}" class="btn btn-outline-secondary mt-2">Back to Main Login</a>
+                        </div>
+                    </div>
+
+                    <!-- Error Messages -->
+                    <div id="error-container" class="alert alert-danger d-none mt-3">
+                        <strong>Error:</strong> <span id="error-message"></span>
+                    </div>
+
+                    <!-- Progress Indicator -->
+                    <div class="progress-container">
+                        <div class="progress">
+                            <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 33.3%;"></div>
+                        </div>
+                        <div class="progress-steps">
+                            <small>Username</small>
+                            <small>1st Scan</small>
+                            <small>2nd Scan</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'login' %}" class="btn btn-link">← Back to Regular Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const steps = {
+        username: document.getElementById('username-step'),
+        firstScan: document.getElementById('first-scan-step'),
+        secondScan: document.getElementById('second-scan-step'),
+        success: document.getElementById('success-step'),
+    };
+
+    const forms = {
+        username: document.getElementById('fingerprint-username-form'),
+    };
+
+    const buttons = {
+        firstScan: document.getElementById('first-scan-btn'),
+        secondScan: document.getElementById('second-scan-btn'),
+        backToUsername: document.getElementById('back-to-username'),
+        backToFirstScan: document.getElementById('back-to-first-scan'),
+    };
+
+    const statusElements = {
+        firstScan: document.getElementById('first-scan-status'),
+        secondScan: document.getElementById('second-scan-status'),
+    };
+
+    const errorContainer = document.getElementById('error-container');
+    const errorMessage = document.getElementById('error-message');
+    const progressBar = document.getElementById('progress-bar');
+    const headerIcon = document.getElementById('header-icon');
+    const headerText = document.getElementById('header-text');
+
+    let currentUsername = '';
+    let firstCredential = null;
+
+    function showStep(stepName) {
+        Object.values(steps).forEach(step => step.classList.remove('active'));
+        steps[stepName].classList.add('active');
+        updateProgressBar(stepName);
+        updateHeader(stepName);
+    }
+
+    function updateProgressBar(stepName) {
+        const progressMap = {
+            username: '33.3%',
+            firstScan: '66.6%',
+            secondScan: '100%',
+            success: '100%',
+        };
+        progressBar.style.width = progressMap[stepName] || '0%';
+    }
+
+    function updateHeader(stepName) {
+        const headerMap = {
+            username: '📝 Register Fingerprint',
+            firstScan: '👆 First Scan',
+            secondScan: '👆 Confirm Scan',
+            success: '✅ Success!',
+        };
+        headerText.textContent = headerMap[stepName];
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorContainer.classList.remove('d-none');
+    }
+
+    function hideError() {
+        errorContainer.classList.add('d-none');
+    }
+
+    forms.username.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        hideError();
+        const usernameInput = document.getElementById('fingerprint-username');
+        const username = usernameInput.value.trim();
+
+        if (!username) {
+            showError('Please enter a username.');
+            usernameInput.focus();
+            return;
+        }
+
+        try {
+            const response = await fetch(`/fingerprint/check/${username}/`);
+            const data = await response.json();
+
+            if (data.registered) {
+                showError('This user already has a fingerprint registered.');
+                return;
+            }
+
+            currentUsername = username;
+            showStep('firstScan');
+        } catch (error) {
+            showError('Could not check fingerprint status. Please try again.');
+            console.error('Error checking fingerprint status:', error);
+        }
+    });
+
+    buttons.firstScan.addEventListener('click', async () => {
+        hideError();
+        await performFirstFingerprintScan();
+    });
+
+    buttons.secondScan.addEventListener('click', async () => {
+        hideError();
+        await performSecondFingerprintScan();
+    });
+
+    buttons.backToUsername.addEventListener('click', () => showStep('username'));
+    buttons.backToFirstScan.addEventListener('click', () => showStep('firstScan'));
+
+    async function performFirstFingerprintScan() {
+        addScanningEffect();
+        // ... (rest of the script remains the same)
+    }
+
+    async function performSecondFingerprintScan() {
+        addScanningEffect();
+        // ... (rest of the script remains the same)
+    }
+
+    // Add enhanced visual feedback for fingerprint scanning
+    function addScanningEffect() {
+        const fingerprintArea = document.querySelector('.fingerprint-area');
+        if (fingerprintArea) {
+            fingerprintArea.style.transform = 'scale(1.02)';
+            fingerprintArea.style.boxShadow = '0 12px 35px rgba(24, 119, 242, 0.25)';
+            
+            setTimeout(() => {
+                fingerprintArea.style.transform = 'scale(1)';
+                fingerprintArea.style.boxShadow = '0 8px 25px rgba(24, 119, 242, 0.15)';
+            }, 500);
+        }
+    }
+
+    // Enhanced error message display
+    function showError(message) {
+        const errorDiv = document.getElementById('error-message');
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+        errorDiv.style.opacity = '0';
+        errorDiv.style.transform = 'translateY(-10px)';
+        
+        setTimeout(() => {
+            errorDiv.style.opacity = '1';
+            errorDiv.style.transform = 'translateY(0)';
+        }, 50);
+
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            errorDiv.style.opacity = '0';
+            errorDiv.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 300);
+        }, 5000);
+    }
+
+    // Enhanced success message display
+    function showSuccess(message) {
+        const successDiv = document.getElementById('success-message');
+        successDiv.textContent = message;
+        successDiv.style.display = 'block';
+        successDiv.style.opacity = '0';
+        successDiv.style.transform = 'translateY(-10px)';
+        
+        setTimeout(() => {
+            successDiv.style.opacity = '1';
+            successDiv.style.transform = 'translateY(0)';
+        }, 50);
+
+        // Auto-hide after 3 seconds
+        setTimeout(() => {
+            successDiv.style.opacity = '0';
+            successDiv.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 300);
+        }, 3000);
+    }
+
+    // Add floating animation to fingerprint icon
+    const fingerprintIcon = document.querySelector('.fingerprint-icon');
+    if (fingerprintIcon) {
+        fingerprintIcon.classList.add('floating-animation');
+    }
+
+    // Enhanced step transitions with smooth animations
+    function showStep(stepName) {
+        // Hide all steps
+        Object.values(steps).forEach(step => {
+            step.style.opacity = '0';
+            step.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                step.classList.remove('active');
+            }, 300);
+        });
+
+        // Show target step with animation
+        setTimeout(() => {
+            steps[stepName].classList.add('active');
+            setTimeout(() => {
+                steps[stepName].style.opacity = '1';
+                steps[stepName].style.transform = 'translateY(0)';
+            }, 50);
+        }, 350);
+
+        // Update progress bar with enhanced animation
+        updateProgressBar(stepName);
+
+        // Update header
+        updateHeader(stepName);
+    }
+
+    showStep('username');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,457 @@
+{% extends 'banking/base.html' %}
+{% load form_tags %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="bg-white shadow-sm rounded-lg p-6 max-w-6xl mx-auto">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Edit Your Profile</h2>
+        
+        {% if messages %}
+        <div id="messages" class="mb-6">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} bg-{{ message.tags }}-100 border-l-4 border-{{ message.tags }}-500 text-{{ message.tags }}-700 p-4 mb-3 rounded fade-out">
+                <div class="flex">
+                    <div class="py-1">
+                        {% if message.tags == 'success' %}
+                        <svg class="h-6 w-6 text-green-500 mr-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        {% elif message.tags == 'error' %}
+                        <svg class="h-6 w-6 text-red-500 mr-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        {% else %}
+                        <svg class="h-6 w-6 text-blue-500 mr-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <p class="font-medium">{{ message }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="flex flex-col md:flex-row gap-6">
+            <!-- Profile Information Form -->
+            <div class="md:w-1/2">
+                <div class="bg-white border border-gray-200 rounded-lg shadow-sm transition-all hover:shadow-md">
+                    <div class="border-b border-gray-200 bg-gray-50 px-4 py-3 rounded-t-lg">
+                        <h5 class="text-xl font-semibold text-gray-700 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Personal Information
+                        </h5>
+                    </div>
+                    <div class="p-5">
+                        <form id="profile-form" method="post" class="profile-form">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="id_email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                {{ form.email|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                <div class="validation-feedback"></div>
+                                {% if form.email.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="id_mobile_number" class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                                {{ form.mobile_number|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                <div class="validation-feedback"></div>
+                                {% if form.mobile_number.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ form.mobile_number.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="id_address_line1" class="block text-sm font-medium text-gray-700 mb-1">Address Line 1</label>
+                                {{ form.address_line1|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                <div class="validation-feedback"></div>
+                                {% if form.address_line1.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ form.address_line1.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="id_address_line2" class="block text-sm font-medium text-gray-700 mb-1">Address Line 2</label>
+                                {{ form.address_line2|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                <div class="validation-feedback"></div>
+                                {% if form.address_line2.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ form.address_line2.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label for="id_city" class="block text-sm font-medium text-gray-700 mb-1">City</label>
+                                    {{ form.city|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                    <div class="validation-feedback"></div>
+                                    {% if form.city.errors %}
+                                    <div class="text-red-500 text-sm mt-1">{{ form.city.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div>
+                                    <label for="id_state" class="block text-sm font-medium text-gray-700 mb-1">State</label>
+                                    {{ form.state|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                    <div class="validation-feedback"></div>
+                                    {% if form.state.errors %}
+                                    <div class="text-red-500 text-sm mt-1">{{ form.state.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <button type="submit" name="update_profile" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-300 flex items-center justify-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Update Profile
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Password Change Form -->
+            <div class="md:w-1/2 mt-6 md:mt-0">
+                <div class="bg-white border border-gray-200 rounded-lg shadow-sm transition-all hover:shadow-md">
+                    <div class="border-b border-gray-200 bg-gray-50 px-4 py-3 rounded-t-lg">
+                        <h5 class="text-xl font-semibold text-gray-700 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                            Change Password
+                        </h5>
+                    </div>
+                    <div class="p-5">
+                        <form id="password-form" method="post" class="password-form">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="id_old_password" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                                {{ password_form.old_password|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                <div class="validation-feedback"></div>
+                                {% if password_form.old_password.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ password_form.old_password.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="id_new_password1" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                                {{ password_form.new_password1|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                <div class="validation-feedback"></div>
+                                {% if password_form.new_password1.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ password_form.new_password1.errors }}</div>
+                                {% endif %}
+                                <div class="text-sm text-gray-500 mt-1 password-strength-meter">
+                                    <div class="password-strength-bar bg-gray-200 h-1 w-full mt-1 rounded-full">
+                                        <div class="password-strength-indicator h-full rounded-full bg-gray-400" style="width: 0%"></div>
+                                    </div>
+                                    <p class="password-strength-text mt-1">Password strength: Too weak</p>
+                                    <ul class="list-disc list-inside mt-2 text-xs">
+                                        <li>Must be at least 8 characters</li>
+                                        <li>Must include at least 1 uppercase letter</li>
+                                        <li>Must include at least 1 number</li>
+                                        <li>Must include at least 1 special character</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="id_new_password2" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                                {{ password_form.new_password2|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" }}
+                                <div class="validation-feedback"></div>
+                                {% if password_form.new_password2.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ password_form.new_password2.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <button type="submit" name="change_password" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-300 flex items-center justify-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                                </svg>
+                                Change Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-6 text-center">
+            <a href="{% url 'profile' %}" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-md transition-colors duration-300">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const profileForm = document.getElementById('profile-form');
+    const passwordForm = document.getElementById('password-form');
+    const emailInput = document.querySelector('input[name="email"]');
+    const mobileInput = document.querySelector('input[name="mobile_number"]');
+    const password1Input = document.querySelector('input[name="new_password1"]');
+    const password2Input = document.querySelector('input[name="new_password2"]');
+    const strengthIndicator = document.querySelector('.password-strength-indicator');
+    const strengthText = document.querySelector('.password-strength-text');
+    
+    // Email validation
+    emailInput?.addEventListener('input', function() {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const feedback = this.parentNode.querySelector('.validation-feedback');
+        
+        if (this.value && !emailRegex.test(this.value)) {
+            feedback.textContent = 'Please enter a valid email address';
+            feedback.classList.add('text-red-500', 'text-sm', 'mt-1');
+            this.classList.add('border-red-500');
+            this.classList.remove('border-green-500');
+        } else if (this.value) {
+            feedback.textContent = 'Valid email format';
+            feedback.classList.add('text-green-500', 'text-sm', 'mt-1');
+            feedback.classList.remove('text-red-500');
+            this.classList.add('border-green-500');
+            this.classList.remove('border-red-500');
+        } else {
+            feedback.textContent = '';
+            this.classList.remove('border-red-500', 'border-green-500');
+        }
+    });
+    
+    // Mobile validation
+    mobileInput?.addEventListener('input', function() {
+        const mobileRegex = /^\d{10,15}$/;
+        const feedback = this.parentNode.querySelector('.validation-feedback');
+        
+        if (this.value && !mobileRegex.test(this.value.replace(/\D/g, ''))) {
+            feedback.textContent = 'Please enter a valid mobile number (10-15 digits)';
+            feedback.classList.add('text-red-500', 'text-sm', 'mt-1');
+            this.classList.add('border-red-500');
+            this.classList.remove('border-green-500');
+        } else if (this.value) {
+            feedback.textContent = 'Valid mobile format';
+            feedback.classList.add('text-green-500', 'text-sm', 'mt-1');
+            feedback.classList.remove('text-red-500');
+            this.classList.add('border-green-500');
+            this.classList.remove('border-red-500');
+        } else {
+            feedback.textContent = '';
+            this.classList.remove('border-red-500', 'border-green-500');
+        }
+    });
+    
+    // Password strength meter
+    password1Input?.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        const feedback = this.parentNode.querySelector('.validation-feedback');
+        
+        // Calculate password strength
+        if (password.length >= 8) strength += 25;
+        if (password.match(/[A-Z]/)) strength += 25;
+        if (password.match(/[0-9]/)) strength += 25;
+        if (password.match(/[^A-Za-z0-9]/)) strength += 25;
+        
+        // Update strength indicator
+        strengthIndicator.style.width = strength + '%';
+        
+        // Update color based on strength
+        if (strength < 50) {
+            strengthIndicator.classList.remove('bg-yellow-500', 'bg-green-500');
+            strengthIndicator.classList.add('bg-red-500');
+            strengthText.textContent = 'Password strength: Weak';
+        } else if (strength < 75) {
+            strengthIndicator.classList.remove('bg-red-500', 'bg-green-500');
+            strengthIndicator.classList.add('bg-yellow-500');
+            strengthText.textContent = 'Password strength: Medium';
+        } else {
+            strengthIndicator.classList.remove('bg-red-500', 'bg-yellow-500');
+            strengthIndicator.classList.add('bg-green-500');
+            strengthText.textContent = 'Password strength: Strong';
+        }
+    });
+    
+    // Password match validation
+    password2Input?.addEventListener('input', function() {
+        const feedback = this.parentNode.querySelector('.validation-feedback');
+        
+        if (password1Input.value !== this.value) {
+            feedback.textContent = 'Passwords do not match';
+            feedback.classList.add('text-red-500', 'text-sm', 'mt-1');
+            this.classList.add('border-red-500');
+            this.classList.remove('border-green-500');
+        } else if (this.value) {
+            feedback.textContent = 'Passwords match';
+            feedback.classList.add('text-green-500', 'text-sm', 'mt-1');
+            feedback.classList.remove('text-red-500');
+            this.classList.add('border-green-500');
+            this.classList.remove('border-red-500');
+        } else {
+            feedback.textContent = '';
+            this.classList.remove('border-red-500', 'border-green-500');
+        }
+    });
+    
+    // Auto-hide messages after 5 seconds
+    const messages = document.querySelectorAll('.alert');
+    if (messages.length > 0) {
+        setTimeout(function() {
+            messages.forEach(function(message) {
+                message.style.opacity = '0';
+                message.style.transition = 'opacity 1s ease-out';
+                setTimeout(function() {
+                    message.style.display = 'none';
+                }, 1000);
+            });
+        }, 5000);
+    }
+    
+    // Profile form submission
+    if (profileForm) {
+        profileForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(profileForm);
+            
+            fetch('{% url "edit_profile" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    showMessage('Profile updated successfully!', 'success');
+                    // Wait a moment then refresh the page to show updated data
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    // Show error messages
+                    if (data.errors) {
+                        Object.keys(data.errors).forEach(field => {
+                            const errorElement = document.querySelector(`[name="${field}"]`);
+                            if (errorElement) {
+                                const feedback = errorElement.parentNode.querySelector('.validation-feedback');
+                                if (feedback) {
+                                    feedback.textContent = data.errors[field][0];
+                                    feedback.classList.add('text-red-500', 'text-sm', 'mt-1');
+                                    errorElement.classList.add('border-red-500');
+                                }
+                            }
+                        });
+                    } else {
+                        showMessage('An error occurred. Please try again.', 'error');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            });
+        });
+    }
+    
+    // Password form submission
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(passwordForm);
+            formData.append('change_password', 'true');
+            
+            fetch('{% url "edit_profile" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Password changed successfully!', 'success');
+                    passwordForm.reset();
+                    // Clear validation feedback
+                    document.querySelectorAll('.validation-feedback').forEach(feedback => {
+                        feedback.textContent = '';
+                    });
+                    document.querySelectorAll('.border-red-500, .border-green-500').forEach(input => {
+                        input.classList.remove('border-red-500', 'border-green-500');
+                    });
+                } else {
+                    if (data.errors) {
+                        Object.keys(data.errors).forEach(field => {
+                            const errorElement = document.querySelector(`[name="${field}"]`);
+                            if (errorElement) {
+                                const feedback = errorElement.parentNode.querySelector('.validation-feedback');
+                                if (feedback) {
+                                    feedback.textContent = data.errors[field][0];
+                                    feedback.classList.add('text-red-500', 'text-sm', 'mt-1');
+                                    errorElement.classList.add('border-red-500');
+                                }
+                            }
+                        });
+                    } else {
+                        showMessage('An error occurred. Please try again.', 'error');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            });
+        });
+    }
+    
+    // Function to show messages
+    function showMessage(message, type) {
+        const messageContainer = document.createElement('div');
+        messageContainer.className = `alert alert-${type} bg-${type === 'success' ? 'green' : 'red'}-100 border-l-4 border-${type === 'success' ? 'green' : 'red'}-500 text-${type === 'success' ? 'green' : 'red'}-700 p-4 mb-3 rounded fade-out`;
+        messageContainer.innerHTML = `
+            <div class="flex">
+                <div class="py-1">
+                    <svg class="h-6 w-6 text-${type === 'success' ? 'green' : 'red'}-500 mr-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${type === 'success' ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12'}"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-medium">${message}</p>
+                </div>
+            </div>
+        `;
+        
+        // Insert at the top of the page
+        const container = document.querySelector('.container');
+        if (container) {
+            container.insertBefore(messageContainer, container.firstChild);
+        }
+        
+        // Auto-hide after 5 seconds
+        setTimeout(function() {
+            messageContainer.style.opacity = '0';
+            messageContainer.style.transition = 'opacity 1s ease-out';
+            setTimeout(function() {
+                messageContainer.remove();
+            }, 1000);
+        }, 5000);
+    }
+});
+</script>
+{% endblock %}

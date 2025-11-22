@@ -1,0 +1,29 @@
+        form = TransferForm(request.POST, user_account=user_account)
+        if form.is_valid():
+            # Transfer logic here - create the transaction
+            recipient_account = form.cleaned_data['recipient_account_number']
+            amount = form.cleaned_data['amount']
+            description = form.cleaned_data.get('description', '')
+            
+            # Create transaction
+            transaction = Transaction.objects.create(
+                sender=user_account,
+                recipient=recipient_account,
+                amount=amount,
+                description=description,
+                transaction_type='transfer',
+                status='completed'
+            )
+            
+            # Update account balances
+            user_account.balance -= amount
+            user_account.save()
+            
+            recipient_account.balance += amount
+            recipient_account.save()
+            
+            # Redirect to transaction history after successful transfer
+            return redirect('transactions')
+        else:
+            # If form is invalid, show errors on the same page
+            return render(request, 'banking/transfer.html', {'form': form})

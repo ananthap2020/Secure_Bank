@@ -1,0 +1,350 @@
+{% extends "banking/base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto p-6">
+  <div class="bg-white rounded-lg shadow-lg p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-blue-800">Budget Planner</h2>
+      <div class="flex space-x-2">
+        <a href="{% url 'budget_settings' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded inline-flex items-center">
+          <i class="fas fa-cog mr-1"></i> Settings
+        </a>
+        <div class="relative" id="menuContainer">
+          <button id="menuBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+            <i class="fas fa-bars mr-1"></i> Menu
+          </button>
+          <div id="menuDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+            <div class="py-1">
+              <a href="#" id="createNewBudget" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Create new budget</a>
+              <a href="#" id="printBudget" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Print budget</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget Categories -->
+    <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-semibold text-blue-700">Income</h3>
+        <a href="{% url 'add_budget' %}" class="text-blue-600 hover:text-blue-800">+ Add income</a>
+      </div>
+      <div class="bg-gray-50 rounded-lg p-4">
+        {% for budget in budgets %}
+          {% if budget.category == 'Income' or budget.category == 'Salary' or budget.category == 'Other Income' %}
+          <div class="flex justify-between items-center py-2 border-b">
+            <span class="font-medium">{{ budget.category }}</span>
+            <div class="flex items-center">
+              <span class="font-bold">{{ currency }}{{ budget.limit }}</span>
+              <a href="{% url 'delete_budget' budget.id %}" class="ml-2 text-red-500 hover:text-red-700" onclick="return confirm('Are you sure you want to delete this budget?')"><i class="fas fa-trash"></i></a>
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-semibold text-blue-700">Expenses</h3>
+        <a href="{% url 'add_budget' %}" class="text-blue-600 hover:text-blue-800">+ Add expense</a>
+      </div>
+      <div class="bg-gray-50 rounded-lg p-4">
+        {% for budget in budgets %}
+          {% if budget.category != 'Income' and budget.category != 'Salary' and budget.category != 'Other Income' %}
+          <div class="flex justify-between items-center py-2 border-b">
+            <span class="font-medium">{{ budget.category }}</span>
+            <div class="flex items-center">
+              <span class="font-bold">{{ currency }}{{ budget.limit }}</span>
+              <a href="{% url 'delete_budget' budget.id %}" class="ml-2 text-red-500 hover:text-red-700" onclick="return confirm('Are you sure you want to delete this budget?')"><i class="fas fa-trash"></i></a>
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Budget Summary -->
+    <div class="bg-blue-50 rounded-lg p-6 mb-8">
+      <h3 class="text-xl font-semibold text-blue-800 mb-4">Budget Summary</h3>
+      
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-green-500 transition-transform hover:scale-105">
+          <div class="flex justify-between items-center">
+            <p class="text-gray-600">Total Income</p>
+            <i class="fas fa-arrow-up text-green-500"></i>
+          </div>
+          <p class="text-2xl font-bold text-green-600 mt-2" id="totalIncome">{{ currency }}0</p>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-red-500 transition-transform hover:scale-105">
+          <div class="flex justify-between items-center">
+            <p class="text-gray-600">Total Expenses</p>
+            <i class="fas fa-arrow-down text-red-500"></i>
+          </div>
+          <p class="text-2xl font-bold text-red-600 mt-2" id="totalExpenses">{{ currency }}0</p>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-blue-500 transition-transform hover:scale-105" id="balanceCard">
+          <div class="flex justify-between items-center">
+            <p class="text-gray-600">Balance</p>
+            <i class="fas fa-balance-scale text-blue-500"></i>
+          </div>
+          <p class="text-2xl font-bold mt-2" id="balance">{{ currency }}0</p>
+        </div>
+      </div>
+      
+      <!-- Detailed Summary -->
+      <div class="bg-white rounded-lg shadow-md p-4">
+        <h4 class="font-semibold text-gray-700 mb-3">Detailed Summary</h4>
+        <div class="space-y-3">
+          <!-- Income Items - Always shown -->
+          <div class="border-b pb-2">
+            <p class="text-sm font-medium text-gray-600 mb-2">Income Sources</p>
+            <div class="space-y-1" id="incomeSummaryItems">
+              {% for budget in budgets %}
+                {% if budget.category == 'Income' or budget.category == 'Salary' or budget.category == 'Other Income' %}
+                <div class="flex justify-between items-center text-sm">
+                  <span class="flex items-center">
+                    <i class="fas fa-circle text-xs text-green-500 mr-2"></i>
+                    {{ budget.category }}
+                  </span>
+                  <span class="font-medium">{{ currency }}{{ budget.limit }}</span>
+                </div>
+                {% endif %}
+              {% endfor %}
+              <!-- Placeholder to ensure section is always visible -->
+              <div id="incomeItemsPlaceholder" class="{% if budgets %}{% for budget in budgets %}{% if budget.category == 'Income' or budget.category == 'Salary' or budget.category == 'Other Income' %}hidden{% endif %}{% endfor %}{% endif %}">
+                <div class="flex justify-between items-center text-sm text-gray-400">
+                  <span class="flex items-center">
+                    <i class="fas fa-circle text-xs text-green-300 mr-2"></i>
+                    No income sources yet
+                  </span>
+                  <span class="font-medium">{{ currency }}0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Expense Items - Always shown -->
+          <div>
+            <p class="text-sm font-medium text-gray-600 mb-2">Expense Categories</p>
+            <div class="space-y-1" id="expenseSummaryItems">
+              {% for budget in budgets %}
+                {% if budget.category != 'Income' and budget.category != 'Salary' and budget.category != 'Other Income' %}
+                <div class="flex justify-between items-center text-sm">
+                  <span class="flex items-center">
+                    <i class="fas fa-circle text-xs text-red-500 mr-2"></i>
+                    {{ budget.category }}
+                  </span>
+                  <span class="font-medium">{{ currency }}{{ budget.limit }}</span>
+                </div>
+                {% endif %}
+              {% endfor %}
+              <!-- Placeholder to ensure section is always visible -->
+              <div id="expenseItemsPlaceholder" class="{% if budgets %}{% for budget in budgets %}{% if budget.category != 'Income' and budget.category != 'Salary' and budget.category != 'Other Income' %}hidden{% endif %}{% endfor %}{% endif %}">
+                <div class="flex justify-between items-center text-sm text-gray-400">
+                  <span class="flex items-center">
+                    <i class="fas fa-circle text-xs text-red-300 mr-2"></i>
+                    No expense categories yet
+                  </span>
+                  <span class="font-medium">{{ currency }}0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="mb-8">
+      <h3 class="text-xl font-semibold text-blue-700 mb-4">Budget Distribution</h3>
+      <canvas id="budgetPieChart" class="max-h-80"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script>
+  // Check for newly added budget from session storage
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize both income and expense sections
+    refreshAllBudgetItems();
+    
+    const lastAddedBudget = sessionStorage.getItem('lastAddedBudget');
+    if (lastAddedBudget) {
+      const budgetData = JSON.parse(lastAddedBudget);
+      // Add the new budget to the summary
+      addBudgetItemToSummary(budgetData.category, budgetData.amount, budgetData.budgetType);
+      // Clear the session storage
+      sessionStorage.removeItem('lastAddedBudget');
+    }
+  });
+  
+  // Helper function to ensure expense items are displayed
+  function refreshExpenseItems() {
+    {% for budget in budgets %}
+      {% if budget.category != 'Income' and budget.category != 'Salary' and budget.category != 'Other Income' %}
+        const expenseHTML = `
+          <div class="flex justify-between items-center text-sm">
+            <span class="flex items-center">
+              <i class="fas fa-circle text-xs text-red-500 mr-2"></i>
+              {{ budget.category }}
+            </span>
+            <span class="font-medium">{{ currency }}{{ budget.limit }}</span>
+          </div>
+        `;
+        if (!document.getElementById('expenseSummaryItems').innerHTML.includes('{{ budget.category }}')) {
+          document.getElementById('expenseSummaryItems').innerHTML += expenseHTML;
+        }
+      {% endif %}
+    {% endfor %}
+  }
+  
+  // Helper function to ensure income items are displayed
+  function refreshIncomeItems() {
+    {% for budget in budgets %}
+      {% if budget.category == 'Income' or budget.category == 'Salary' or budget.category == 'Other Income' %}
+        const incomeHTML = `
+          <div class="flex justify-between items-center text-sm">
+            <span class="flex items-center">
+              <i class="fas fa-circle text-xs text-green-500 mr-2"></i>
+              {{ budget.category }}
+            </span>
+            <span class="font-medium">{{ currency }}{{ budget.limit }}</span>
+          </div>
+        `;
+        if (!document.getElementById('incomeSummaryItems').innerHTML.includes('{{ budget.category }}')) {
+          document.getElementById('incomeSummaryItems').innerHTML += incomeHTML;
+        }
+      {% endif %}
+    {% endfor %}
+  }
+  
+  // Function to refresh all budget items
+  function refreshAllBudgetItems() {
+    refreshIncomeItems();
+    refreshExpenseItems();
+  }
+  
+  // Chart
+  const ctx = document.getElementById('budgetPieChart').getContext('2d');
+  const budgetPieChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: {{ labels|safe }},
+      datasets: [{
+        label: 'Budget Distribution',
+        data: {{ data|safe }},
+        backgroundColor: [
+          '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#6366f1',
+          '#ec4899', '#14b8a6', '#8b5cf6', '#84cc16', '#06b6d4'
+        ],
+        borderWidth: 1
+      }]
+    }
+  });
+
+  // Menu dropdown
+  document.getElementById('menuBtn').addEventListener('click', function() {
+    document.getElementById('menuDropdown').classList.toggle('hidden');
+  });
+
+  // Close dropdown when clicking outside
+  window.addEventListener('click', function(e) {
+    if (!document.getElementById('menuContainer').contains(e.target)) {
+      document.getElementById('menuDropdown').classList.add('hidden');
+    }
+  });
+
+  // Print budget
+  document.getElementById('printBudget').addEventListener('click', function() {
+    window.print();
+  });
+
+  // Calculate totals
+  document.addEventListener('DOMContentLoaded', function() {
+    let totalIncome = 0;
+    let totalExpenses = 0;
+    const currencySymbol = '{{ currency }}';
+    
+    {% for budget in budgets %}
+      {% if budget.category == 'Income' or budget.category == 'Salary' or budget.category == 'Other Income' %}
+        totalIncome += {{ budget.limit }};
+      {% else %}
+        totalExpenses += {{ budget.limit }};
+      {% endif %}
+    {% endfor %}
+    
+    updateBudgetSummary(totalIncome, totalExpenses, currencySymbol);
+  });
+  
+  // Update summary function
+  function updateBudgetSummary(totalIncome, totalExpenses, currencySymbol) {
+    document.getElementById('totalIncome').textContent = currencySymbol + totalIncome.toFixed(2);
+    document.getElementById('totalExpenses').textContent = currencySymbol + totalExpenses.toFixed(2);
+    
+    const balance = totalIncome - totalExpenses;
+    const balanceElement = document.getElementById('balance');
+    const balanceCard = document.getElementById('balanceCard');
+    balanceElement.textContent = currencySymbol + balance.toFixed(2);
+    
+    // Remove existing classes
+    balanceElement.classList.remove('text-green-600', 'text-red-600');
+    
+    if (balance >= 0) {
+      balanceElement.classList.add('text-green-600');
+      balanceCard.classList.remove('border-red-500');
+      balanceCard.classList.add('border-green-500');
+    } else {
+      balanceElement.classList.add('text-red-600');
+      balanceCard.classList.remove('border-green-500');
+      balanceCard.classList.add('border-red-500');
+    }
+  }
+  
+  // Function to add new budget item to summary
+  function addBudgetItemToSummary(category, amount, type) {
+    const itemHTML = `
+      <div class="flex justify-between items-center text-sm">
+        <span class="flex items-center">
+          <i class="fas fa-circle text-xs ${type === 'income' ? 'text-green-500' : 'text-red-500'} mr-2"></i>
+          ${category}
+        </span>
+        <span class="font-medium">{{ currency }}${amount}</span>
+      </div>
+    `;
+    
+    if (type === 'income') {
+      // Hide the placeholder if it's visible
+      document.getElementById('incomeItemsPlaceholder').classList.add('hidden');
+      // Add the new income item
+      document.getElementById('incomeSummaryItems').innerHTML += itemHTML;
+    } else {
+      // Hide the placeholder if it's visible
+      document.getElementById('expenseItemsPlaceholder').classList.add('hidden');
+      // Add the new expense item
+      document.getElementById('expenseSummaryItems').innerHTML += itemHTML;
+    }
+    
+    // Update chart and totals
+    updateChart(category, amount);
+  }
+  
+  // Function to update chart with new data
+  function updateChart(category, amount) {
+    budgetPieChart.data.labels.push(category);
+    budgetPieChart.data.datasets[0].data.push(amount);
+    budgetPieChart.update();
+  }
+  
+  // Create new budget
+  document.getElementById('createNewBudget').addEventListener('click', function() {
+    window.location.href = "{% url 'add_budget' %}";
+  });
+</script>
+{% endblock %}

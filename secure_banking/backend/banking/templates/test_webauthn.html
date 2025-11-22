@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test WebAuthn Compatibility</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: white; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .warning { color: #ffc107; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 3px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 5px 0; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>WebAuthn Fingerprint Login Compatibility Test</h1>
+    
+    <div class="test-section">
+        <h2>Browser Compatibility Test</h2>
+        <div id="compatibility-results"></div>
+        <button onclick="testCompatibility()">Run Compatibility Test</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Secure Context Test</h2>
+        <div id="secure-context-results"></div>
+        <button onclick="testSecureContext()">Test Secure Context</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>WebAuthn API Test</h2>
+        <div id="webauthn-api-results"></div>
+        <button onclick="testWebAuthnAPI()">Test WebAuthn API</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Environment Summary</h2>
+        <div id="environment-summary"></div>
+    </div>
+
+    <script>
+        function testCompatibility() {
+            const results = document.getElementById('compatibility-results');
+            results.innerHTML = '';
+            
+            // Test WebAuthn support
+            if (!window.PublicKeyCredential) {
+                results.innerHTML += '<div class="result error">❌ WebAuthn (PublicKeyCredential) not supported</div>';
+                return;
+            }
+            results.innerHTML += '<div class="result success">✅ WebAuthn (PublicKeyCredential) supported</div>';
+            
+            // Test secure context
+            if (!window.isSecureContext) {
+                results.innerHTML += '<div class="result warning">⚠️ Not in secure context (HTTPS required)</div>';
+            } else {
+                results.innerHTML += '<div class="result success">✅ In secure context</div>';
+            }
+            
+            // Test credentials API
+            if (!navigator.credentials || !navigator.credentials.get) {
+                results.innerHTML += '<div class="result error">❌ Credentials API not available</div>';
+            } else {
+                results.innerHTML += '<div class="result success">✅ Credentials API available</div>';
+            }
+        }
+        
+        function testSecureContext() {
+            const results = document.getElementById('secure-context-results');
+            
+            results.innerHTML = '<div class="result">Current protocol: ' + window.location.protocol + '</div>';
+            results.innerHTML += '<div class="result">Current hostname: ' + window.location.hostname + '</div>';
+            results.innerHTML += '<div class="result">Current port: ' + window.location.port + '</div>';
+            
+            if (window.isSecureContext) {
+                results.innerHTML += '<div class="result success">✅ Running in secure context</div>';
+            } else {
+                results.innerHTML += '<div class="result error">❌ Not in secure context. WebAuthn requires HTTPS.</div>';
+            }
+        }
+        
+        function testWebAuthnAPI() {
+            const results = document.getElementById('webauthn-api-results');
+            
+            if (!window.PublicKeyCredential) {
+                results.innerHTML = '<div class="result error">❌ WebAuthn not supported in this browser</div>';
+                return;
+            }
+            
+            results.innerHTML = '<div class="result success">✅ WebAuthn supported</div>';
+            
+            if (!navigator.credentials) {
+                results.innerHTML += '<div class="result error">❌ navigator.credentials not available</div>';
+                return;
+            }
+            
+            if (!navigator.credentials.get) {
+                results.innerHTML += '<div class="result error">❌ navigator.credentials.get not available</div>';
+                return;
+            }
+            
+            results.innerHTML += '<div class="result success">✅ navigator.credentials.get available</div>';
+            
+            // Test if we can create a basic credential request
+            try {
+                const testOptions = {
+                    publicKey: {
+                        challenge: new Uint8Array(32),
+                        allowCredentials: [],
+                        timeout: 1000,
+                        rpId: window.location.hostname
+                    }
+                };
+                results.innerHTML += '<div class="result success">✅ Basic credential options can be created</div>';
+            } catch (error) {
+                results.innerHTML += '<div class="result error">❌ Error creating credential options: ' + error.message + '</div>';
+            }
+        }
+        
+        function showEnvironmentSummary() {
+            const results = document.getElementById('environment-summary');
+            
+            results.innerHTML = '<div class="result">User Agent: ' + navigator.userAgent + '</div>';
+            results.innerHTML += '<div class="result">Platform: ' + navigator.platform + '</div>';
+            results.innerHTML += '<div class="result">WebAuthn Support: ' + (window.PublicKeyCredential ? 'Yes' : 'No') + '</div>';
+            results.innerHTML += '<div class="result">Secure Context: ' + (window.isSecureContext ? 'Yes' : 'No') + '</div>';
+            results.innerHTML += '<div class="result">Credentials API: ' + (navigator.credentials ? 'Yes' : 'No') + '</div>';
+        }
+        
+        // Run all tests on page load
+        window.addEventListener('load', function() {
+            showEnvironmentSummary();
+            testCompatibility();
+            testSecureContext();
+            testWebAuthnAPI();
+        });
+    </script>
+</body>
+</html>

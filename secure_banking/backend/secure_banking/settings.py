@@ -29,7 +29,7 @@ SECRET_KEY = 'django-insecure-_ab1^#zphrx5%xybg*-#vg3#nm7ucr2sq4^)h&5+5=3j55$1b!
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '0.0.0.0']
 
 
 # Application definition
@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'banking',
+    'loans',
+    'budget',
     'django_otp',
     'two_factor',
     'axes',
@@ -52,14 +54,25 @@ AUTH_USER_MODEL = 'banking.User'
 DEBUG = True
 
 # Development-friendly local origins and hosts
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '0.0.0.0']
 # Allow common local origins (include variants without port) for development
 CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1',
     'http://127.0.0.1:8000',
     'http://localhost',
     'http://localhost:8000',
+    'http://0.0.0.0:8000',
+    'http://[::1]:8000',
 ]
+
+# Email configuration - Console backend (prints emails to console)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'noreply@securebanking.com'
+
+# Allow requests with no origin header (for development only)
+CSRF_COOKIE_DOMAIN = None
+CSRF_USE_SESSIONS = True
+CSRF_COOKIE_HTTPONLY = False
 
 # For local development serve over HTTP; disable secure-only cookie flags
 SESSION_COOKIE_SECURE = False
@@ -77,7 +90,8 @@ PASSWORD_HASHERS = [
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [ ROOT_DIR / 'frontend' / 'static' ]
+STATICFILES_DIRS = [ os.path.join(ROOT_DIR, 'frontend/static'), ]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -85,22 +99,32 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'axes.middleware.AxesMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 AUTHENTICATION_BACKENDS = [
     'axes.backends.AxesStandaloneBackend',  
-    'django.contrib.auth.backends.ModelBackend',  
+    'django.contrib.auth.backends.ModelBackend',
 ]
+
+# Django Axes Configuration
+AXES_FAILURE_LIMIT = 10  # Number of login attempts before lockout
+AXES_COOLOFF_TIME = 1  # Lockout time in hours
+AXES_RESET_ON_SUCCESS = True  # Reset failed login attempts on successful login
 
 ROOT_URLCONF = 'secure_banking.urls'
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-    'DIRS': [ ROOT_DIR / 'frontend' / 'templates' ],
+        'DIRS': [
+            BASE_DIR / 'banking' / 'templates',
+            ROOT_DIR / 'frontend' / 'templates',
+            BASE_DIR / 'loans' / 'templates',
+            BASE_DIR / 'budget' / 'templates',
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -135,14 +159,21 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
     },
     {
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
+    {
+        'NAME': 'banking.validators.StrongPasswordValidator',
+    },
+]
+
+# Use BCrypt as the default password hasher
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
 ]
 
 

@@ -1,0 +1,38 @@
+{% extends 'banking/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Two-Factor Authentication</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">An OTP code has been sent to your email address. Please enter it below to complete your login.</p>
+                    
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group mb-3">
+                            <label for="otp_code">OTP Code</label>
+                            <input type="text" class="form-control" id="otp_code" name="otp_code" required>
+                            <small class="form-text text-muted">Enter the 6-digit code sent to your email.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Verify</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

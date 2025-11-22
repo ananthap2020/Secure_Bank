@@ -1,0 +1,259 @@
+{% extends "banking/base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto p-6">
+  <div class="bg-white rounded-lg shadow-lg p-6 transition-all duration-300 hover:shadow-xl">
+    <h2 class="text-2xl font-bold mb-6 text-blue-800 border-b pb-3">
+      <span id="formTitle">Add Budget</span>
+      <div class="mt-2 text-sm font-normal text-gray-500">Create a new budget item to track your finances</div>
+    </h2>
+    
+    <form method="post" class="space-y-6" id="budgetForm">
+      {% csrf_token %}
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Category Field -->
+        <div class="form-group">
+          <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+          <div class="relative">
+            {{ form.category }}
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <i class="fas fa-tag text-gray-400"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div class="flex flex-wrap gap-2 category-suggestions">
+              <button type="button" class="category-btn px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors">Salary</button>
+              <button type="button" class="category-btn px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors">Housing</button>
+              <button type="button" class="category-btn px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors">Food</button>
+              <button type="button" class="category-btn px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors">Transportation</button>
+              <button type="button" class="category-btn px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors">Entertainment</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Month Field -->
+        <div class="form-group">
+          <label for="{{ form.month.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Month</label>
+          <div class="relative">
+            {{ form.month }}
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <i class="fas fa-calendar text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Limit Field -->
+        <div class="form-group">
+          <label for="{{ form.limit.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+            <span id="limitLabel">Budget Limit</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="text-gray-500">$</span>
+            </div>
+            {{ form.limit }}
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <i class="fas fa-dollar-sign text-gray-400"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <input type="range" id="limitSlider" min="0" max="5000" step="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+            <div class="flex justify-between text-xs text-gray-500 mt-1">
+              <span>$0</span>
+              <span>$2500</span>
+              <span>$5000</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Spent Field -->
+        <div class="form-group">
+          <label for="{{ form.spent.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+            <span id="spentLabel">Amount Spent</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="text-gray-500">$</span>
+            </div>
+            {{ form.spent }}
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <i class="fas fa-dollar-sign text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Budget Type Toggle -->
+      <div class="flex items-center justify-center space-x-4 my-6">
+        <span class="text-sm font-medium text-gray-500">Expense</span>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="budgetTypeToggle" class="sr-only peer">
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+        </label>
+        <span class="text-sm font-medium text-gray-500">Income</span>
+      </div>
+      
+      <!-- Summary Card -->
+      <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 transition-all duration-300 hover:bg-gray-100">
+        <h3 class="font-medium text-gray-700 mb-2">Budget Summary</h3>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm text-gray-500">Budget Type:</p>
+            <p class="font-medium" id="summaryType">Expense</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Category:</p>
+            <p class="font-medium" id="summaryCategory">-</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Limit:</p>
+            <p class="font-medium" id="summaryLimit">$0.00</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Remaining:</p>
+            <p class="font-medium" id="summaryRemaining">$0.00</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex justify-between items-center pt-4">
+        <a href="{% url 'budget_list' %}" class="text-gray-600 hover:text-gray-800 transition-colors">
+          <i class="fas fa-arrow-left mr-1"></i> Back to Budget List
+        </a>
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-md shadow-md hover:bg-blue-700 transition-all duration-300 transform hover:-translate-y-1 flex items-center">
+          <i class="fas fa-save mr-2"></i> Save Budget
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Get form elements
+    const categoryField = document.getElementById('{{ form.category.id_for_label }}');
+    const limitField = document.getElementById('{{ form.limit.id_for_label }}');
+    const spentField = document.getElementById('{{ form.spent.id_for_label }}');
+    const limitSlider = document.getElementById('limitSlider');
+    const budgetTypeToggle = document.getElementById('budgetTypeToggle');
+    
+    // Add CSS classes to form fields
+    categoryField.className = 'w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200';
+    document.getElementById('{{ form.month.id_for_label }}').className = 'w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200';
+    limitField.className = 'w-full pl-8 pr-12 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200';
+    spentField.className = 'w-full pl-8 pr-12 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200';
+    
+    // Set initial value for the slider
+    if (limitField.value) {
+      limitSlider.value = limitField.value;
+    }
+    
+    // Summary elements
+    const formTitle = document.getElementById('formTitle');
+    const limitLabel = document.getElementById('limitLabel');
+    const spentLabel = document.getElementById('spentLabel');
+    const summaryType = document.getElementById('summaryType');
+    const summaryCategory = document.getElementById('summaryCategory');
+    const summaryLimit = document.getElementById('summaryLimit');
+    const summaryRemaining = document.getElementById('summaryRemaining');
+    
+    // Category suggestion buttons
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    
+    // Check if there's a stored budget type preference
+    const storedBudgetType = localStorage.getItem('budgetFormType');
+    if (storedBudgetType) {
+      if (storedBudgetType === 'income') {
+        budgetTypeToggle.checked = true;
+        formTitle.textContent = 'Add Income';
+        limitLabel.textContent = 'Income Amount';
+        spentLabel.textContent = 'Received Amount';
+        summaryType.textContent = 'Income';
+      }
+      // Clear the stored preference after using it
+      localStorage.removeItem('budgetFormType');
+    }
+    
+    // Initialize the slider with the current limit value
+    limitField.addEventListener('input', function() {
+      limitSlider.value = this.value;
+      updateSummary();
+    });
+    
+    // Update limit field when slider changes
+    limitSlider.addEventListener('input', function() {
+      limitField.value = this.value;
+      updateSummary();
+    });
+    
+    // Toggle between expense and income
+    budgetTypeToggle.addEventListener('change', function() {
+      if (this.checked) {
+        formTitle.textContent = 'Add Income';
+        limitLabel.textContent = 'Income Amount';
+        spentLabel.textContent = 'Received Amount';
+        summaryType.textContent = 'Income';
+      } else {
+        formTitle.textContent = 'Add Expense';
+        limitLabel.textContent = 'Budget Limit';
+        spentLabel.textContent = 'Amount Spent';
+        summaryType.textContent = 'Expense';
+      }
+    });
+    
+    // Set category from suggestion buttons
+    categoryButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        categoryField.value = this.textContent;
+        updateSummary();
+      });
+    });
+    
+    // Update summary card
+    function updateSummary() {
+      summaryCategory.textContent = categoryField.value || '-';
+      summaryLimit.textContent = '$' + (parseFloat(limitField.value) || 0).toFixed(2);
+      
+      const limit = parseFloat(limitField.value) || 0;
+      const spent = parseFloat(spentField.value) || 0;
+      const remaining = limit - spent;
+      
+      summaryRemaining.textContent = '$' + remaining.toFixed(2);
+      
+      // Change color based on remaining amount
+      if (remaining < 0) {
+        summaryRemaining.className = 'font-medium text-red-600';
+      } else {
+        summaryRemaining.className = 'font-medium text-green-600';
+      }
+    }
+    
+    // Add input event listeners to update summary in real-time
+    categoryField.addEventListener('input', updateSummary);
+    limitField.addEventListener('input', updateSummary);
+    spentField.addEventListener('input', updateSummary);
+    
+    // Set up form submission handler
+    const form = document.getElementById('budgetForm');
+    form.addEventListener('submit', function(e) {
+      // Don't prevent default - let the form submit normally
+      
+      // Get form data
+      const category = categoryField.value;
+      const amount = limitField.value;
+      const budgetType = budgetTypeToggle.checked ? 'income' : 'expense';
+      
+      // Store the data in session storage to retrieve after redirect
+      sessionStorage.setItem('lastAddedBudget', JSON.stringify({
+        category: category,
+        amount: amount,
+        budgetType: budgetType
+      }));
+    });
+    
+    // Initialize summary
+    updateSummary();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "banking/base.html" %}
+{% load static %}
+
+{% block title %}Log in — SecureBank{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center py-12 px-4">
+  <div class="max-w-md w-full bg-white rounded-xl shadow p-8">
+    <h2 class="text-2xl font-bold mb-4">Log in to your account</h2>
+    
+    <form method="post" action="{% url 'login' %}" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Username</label>
+        <input name="username" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Password</label>
+        <input name="password" type="password" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" />
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="text-sm"><a href="{% url 'password_reset' %}" class="text-red-600 hover:underline">Forgot password?</a></div>
+      </div>
+      <button type="submit" class="w-full px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors">Sign in</button>
+    </form>
+    
+    <!-- Fingerprint Login Section -->
+    <div id="fingerprint-login-section" class="mt-6 hidden">
+      <div class="relative mb-4">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-gray-300"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-2 bg-white text-gray-500">Or</span>
+        </div>
+      </div>
+      
+      <div class="text-center mb-3">
+        <h3 class="text-lg font-semibold">Quick Login with Fingerprint</h3>
+        <p class="text-sm text-gray-600">Use your fingerprint for secure, password-free login</p>
+      </div>
+      
+      <button id="fingerprint-login-btn" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center">
+        <svg class="w-5 h-5 mr-2 fingerprint-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11.562v-2.05a4.5 4.5 0 00-9 0v2.05M12 11.562a2.25 2.25 0 01-2.25 2.25h-1.5a2.25 2.25 0 01-2.25-2.25M12 11.562a2.25 2.25 0 002.25 2.25h1.5a2.25 2.25 0 002.25-2.25M12 11.562V15m0 0a2.25 2.25 0 01-2.25 2.25h-1.5a2.25 2.25 0 01-2.25-2.25m4.5 0a2.25 2.25 0 002.25 2.25h1.5a2.25 2.25 0 002.25-2.25m0 0V9.312a4.5 4.5 0 00-9 0V15m9 0a4.5 4.5 0 00-9 0" />
+        </svg>
+        Login with Fingerprint
+      </button>
+      <div id="fingerprint-status" class="mt-2 text-sm hidden"></div>
+    </div>
+    
+    <div class="mt-6 text-center">
+      <p class="text-sm text-gray-600">
+        Don't have an account? <a href="{% url 'signup' %}" class="text-red-600 hover:underline">Sign up</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Fingerprint login functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const usernameInput = document.querySelector('input[name="username"]');
+  const fingerprintSection = document.getElementById('fingerprint-login-section');
+
+  if (usernameInput) {
+    usernameInput.addEventListener('blur', async function() {
+      const username = this.value;
+      if (username) {
+        try {
+          const response = await fetch(`/check_fingerprint_status/${username}/`);
+          const data = await response.json();
+          if (data.registered) {
+            fingerprintSection.classList.remove('hidden');
+          } else {
+            fingerprintSection.classList.add('hidden');
+          }
+        } catch (error) {
+          console.error('Error checking fingerprint status:', error);
+          fingerprintSection.classList.add('hidden');
+        }
+      }
+    });
+  }
+
+  document.getElementById('fingerprint-login-btn').addEventListener('click', async function() {
+    const button = this;
+    const statusDiv = document.getElementById('fingerprint-status');
+    
+    try {
+      button.disabled = true;
+      statusDiv.classList.remove('hidden');
+      statusDiv.className = 'mt-2 text-sm text-blue-600';
+      statusDiv.textContent = 'Please scan your fingerprint...';
+      
+      // Step 1: Fetch the challenge from the server
+      const challengeResponse = await fetch('/fingerprint/login/begin/');
+      const { challenge } = await challengeResponse.json();
+
+      // Step 2: Use the challenge to request the credential
+      const credentialRequestOptions = {
+        publicKey: {
+          challenge: Uint8Array.from(atob(challenge), c => c.charCodeAt(0)),
+          rpId: 'localhost',
+          userVerification: 'required',
+          timeout: 60000,
+        }
+      };
+
+      const assertion = await navigator.credentials.get(credentialRequestOptions);
+
+      // Step 3: Send the assertion to the server for verification
+      const response = await fetch('/fingerprint/login/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ assertion: JSON.parse(JSON.stringify(assertion)) })
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        statusDiv.className = 'mt-2 text-sm text-green-600';
+        statusDiv.textContent = 'Login successful! Redirecting...';
+        
+        // Redirect to home after successful login
+        setTimeout(() => {
+          window.location.href = result.redirect_url || '/';
+        }, 1500);
+      } else {
+        throw new Error(result.error || 'Fingerprint authentication failed');
+      }
+      
+    } catch (error) {
+      statusDiv.className = 'mt-2 text-sm text-red-600';
+      statusDiv.textContent = 'Error: ' + error.message;
+      
+      console.error('Fingerprint login error:', error);
+      button.disabled = false;
+    }
+  });
+});
+</script>
+{% endblock %}

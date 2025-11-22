@@ -1,9 +1,309 @@
-{% extends 'base.html' %}
+{% extends "banking/base.html" %}
+{% load form_tags %}
 {% block content %}
-  <h2>Add Card</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Add Card</button>
-  </form>
+<div class="max-w-4xl mx-auto p-6">
+  <!-- Modern Navigation Bar -->
+  <div class="modern-navbar mb-6">
+    <div class="nav-section">
+      <div class="nav-title">Card Management</div>
+      <a href="{% url 'cards_list' %}" class="nav-link">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+          <path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd" />
+        </svg>
+        My Cards
+      </a>
+      <a href="{% url 'saved_cards' %}" class="nav-link">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+        </svg>
+        Saved Cards
+      </a>
+      <a href="/cards/add/" class="nav-link active">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+        </svg>
+        Add New Card
+      </a>
+    </div>
+    <div class="nav-section">
+      <a href="{% url 'cards_list' %}" class="nav-link back-nav-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+        </svg>
+        Back to Cards
+      </a>
+    </div>
+  </div>
+
+  <h2 class="text-3xl font-bold text-gray-800 border-b-2 border-red-600 pb-2 inline-block mb-6">Add Your Card</h2>
+  
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Card Preview -->
+    <div class="card-preview perspective-1000">
+      <div class="card-inner relative w-full h-56 transition-transform duration-700 transform-style-preserve-3d hover:rotate-y-180 cursor-pointer">
+        <!-- Card Front -->
+        <div class="card-front absolute w-full h-full backface-hidden rounded-xl shadow-lg p-6 flex flex-col justify-between" id="cardFront">
+          <div class="flex justify-between">
+            <div class="chip w-12 h-10 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded"></div>
+            <div class="card-brand text-xl font-bold" id="cardBrand">BANK</div>
+          </div>
+          <div class="card-number text-xl tracking-wider mb-4" id="cardNumberPreview">•••• •••• •••• ••••</div>
+          <div class="flex justify-between">
+            <div>
+              <div class="text-xs opacity-70">CARD HOLDER</div>
+              <div id="cardholderPreview">Your Name</div>
+            </div>
+            <div>
+              <div class="text-xs opacity-70">EXPIRES</div>
+              <div><span id="expiryMonthPreview">MM</span>/<span id="expiryYearPreview">YY</span></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Card Back -->
+        <div class="card-back absolute w-full h-full backface-hidden rounded-xl shadow-lg p-6 flex flex-col justify-center items-center rotate-y-180">
+          <div class="w-full h-10 bg-gray-800 my-4"></div>
+          <div class="w-3/4 h-8 bg-white flex justify-end items-center px-2 text-gray-800">
+            <div class="text-sm" id="cardCVV">CVV</div>
+          </div>
+          <div class="mt-4 text-center">
+            <p class="text-sm">This card is property of SecureBank</p>
+            <p class="text-xs mt-2">Authorized signature required</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Form -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+      <form method="POST" id="cardForm" class="space-y-4">
+        {% csrf_token %}
+        
+        <div class="form-group">
+          <label for="{{ form.cardholder_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Cardholder Name</label>
+          {{ form.cardholder_name|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors" }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ form.card_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
+          {{ form.card_number|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors" }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ form.card_type.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Card Type</label>
+          {{ form.card_type|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors" }}
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div class="form-group">
+            <label for="{{ form.expiry_month.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Expiry Month</label>
+            {{ form.expiry_month|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors" }}
+          </div>
+          
+          <div class="form-group">
+            <label for="{{ form.expiry_year.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Expiry Year</label>
+            {{ form.expiry_year|add_class:"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors" }}
+          </div>
+        </div>
+        
+        <button type="submit" class="w-full bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors transform hover:-translate-y-1 hover:shadow-lg duration-300">
+          Save Card
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .modern-navbar {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .nav-title {
+    color: white;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-right: 1rem;
+  }
+  .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+  .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+  }
+  .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+    color: white;
+  }
+  .nav-link svg {
+    margin-right: 8px;
+  }
+  .back-nav-btn {
+    background-color: #3b82f6;
+    border-radius: 8px;
+    padding: 8px 16px;
+    transition: all 0.3s ease;
+  }
+  .back-nav-btn:hover {
+    background-color: #2563eb;
+    transform: translateY(-1px);
+  }
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .transform-style-preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+  .card-front {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+  }
+  .card-back {
+    background: linear-gradient(135deg, #2c5364, #203a43, #0f2027);
+    color: white;
+    transform: rotateY(180deg);
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Get form elements
+    const cardholderInput = document.getElementById('{{ form.cardholder_name.id_for_label }}');
+    const cardNumberInput = document.getElementById('{{ form.card_number.id_for_label }}');
+    const cardTypeSelect = document.getElementById('{{ form.card_type.id_for_label }}');
+    const expiryMonthInput = document.getElementById('{{ form.expiry_month.id_for_label }}');
+    const expiryYearInput = document.getElementById('{{ form.expiry_year.id_for_label }}');
+    
+    // Get preview elements
+    const cardholderPreview = document.getElementById('cardholderPreview');
+    const cardNumberPreview = document.getElementById('cardNumberPreview');
+    const cardBrand = document.getElementById('cardBrand');
+    const expiryMonthPreview = document.getElementById('expiryMonthPreview');
+    const expiryYearPreview = document.getElementById('expiryYearPreview');
+    const cardFront = document.getElementById('cardFront');
+    
+    // Update card preview on input
+    cardholderInput.addEventListener('input', function() {
+      cardholderPreview.textContent = this.value || 'Your Name';
+    });
+    
+    cardNumberInput.addEventListener('input', function() {
+      let value = this.value.replace(/\s/g, '');
+      
+      // Format with spaces every 4 digits
+      let formattedValue = '';
+      for (let i = 0; i < value.length; i++) {
+        if (i > 0 && i % 4 === 0) {
+          formattedValue += ' ';
+        }
+        formattedValue += value[i];
+      }
+      
+      // Update input with formatted value
+      this.value = formattedValue;
+      
+      // Update preview (show only last 4 digits)
+      if (value.length > 0) {
+        let maskedNumber = '•••• •••• •••• ';
+        if (value.length >= 4) {
+          maskedNumber += value.slice(-4);
+        } else {
+          maskedNumber += '••••';
+        }
+        cardNumberPreview.textContent = maskedNumber;
+      } else {
+        cardNumberPreview.textContent = '•••• •••• •••• ••••';
+      }
+      
+      // Detect card type based on first digit
+      if (value.length > 0) {
+        const firstDigit = value[0];
+        if (firstDigit === '4') {
+          cardBrand.textContent = 'VISA';
+          cardFront.style.background = 'linear-gradient(135deg, #1a2980, #26d0ce)';
+        } else if (firstDigit === '5') {
+          cardBrand.textContent = 'MASTERCARD';
+          cardFront.style.background = 'linear-gradient(135deg, #ED213A, #93291E)';
+        } else if (firstDigit === '3') {
+          cardBrand.textContent = 'AMEX';
+          cardFront.style.background = 'linear-gradient(135deg, #1D4350, #A43931)';
+        } else if (firstDigit === '6') {
+          cardBrand.textContent = 'DISCOVER';
+          cardFront.style.background = 'linear-gradient(135deg, #FF8008, #FFC837)';
+        } else {
+          cardBrand.textContent = 'BANK';
+          cardFront.style.background = 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)';
+        }
+      }
+    });
+    
+    cardTypeSelect.addEventListener('change', function() {
+      cardBrand.textContent = this.options[this.selectedIndex].text;
+      
+      // Change card color based on type
+      switch(this.value) {
+        case 'VISA':
+          cardFront.style.background = 'linear-gradient(135deg, #1a2980, #26d0ce)';
+          break;
+        case 'MC':
+          cardFront.style.background = 'linear-gradient(135deg, #ED213A, #93291E)';
+          break;
+        case 'AMEX':
+          cardFront.style.background = 'linear-gradient(135deg, #1D4350, #A43931)';
+          break;
+        case 'DISC':
+          cardFront.style.background = 'linear-gradient(135deg, #FF8008, #FFC837)';
+          break;
+        default:
+          cardFront.style.background = 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)';
+      }
+    });
+    
+    expiryMonthInput.addEventListener('input', function() {
+      let value = this.value;
+      if (value > 12) value = 12;
+      if (value < 1) value = '';
+      this.value = value;
+      
+      expiryMonthPreview.textContent = value.toString().padStart(2, '0') || 'MM';
+    });
+    
+    expiryYearInput.addEventListener('input', function() {
+      expiryYearPreview.textContent = this.value || 'YY';
+    });
+    
+    // Add animation when form is submitted
+    document.getElementById('cardForm').addEventListener('submit', function(e) {
+      const cardInner = document.querySelector('.card-inner');
+      cardInner.style.transform = 'rotateY(360deg)';
+      cardInner.style.transition = 'transform 1s';
+    });
+  });
+</script>
 {% endblock %}

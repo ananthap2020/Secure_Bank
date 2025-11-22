@@ -1,0 +1,58 @@
+{% extends "banking/base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto p-6">
+  <h2 class="text-2xl font-semibold mb-4">Demo Cards & Transactions</h2>
+
+  <section class="mb-8">
+    <h3 class="text-lg font-medium mb-2">My Cards</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for card in cards %}
+      <div class="p-4 rounded shadow bg-white">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="text-sm text-gray-500">Cardholder</div>
+            <div class="font-semibold">{{ card.cardholder_name }}</div>
+            <div class="text-sm text-gray-500 mt-1">{{ card.card_type }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm text-gray-500">Expires</div>
+            <div>{{ card.expiry_month }}/{{ card.expiry_year }}</div>
+            <div class="text-xs text-gray-400 mt-2">**** **** **** {% if card.card_number|slice:"-4:" %}{{ card.card_number|slice:"-4:" }}{% else %}{{ card.card_number|stringformat:"s"|slice:"-4:" }}{% endif %}</div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p>No cards.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h3 class="text-lg font-medium mb-2">Recent Transactions</h3>
+    <table class="min-w-full bg-white shadow rounded">
+      <thead class="bg-gray-100">
+        <tr>
+          <th class="text-left px-4 py-2">Reference</th>
+          <th class="text-left px-4 py-2">Amount</th>
+          <th class="text-left px-4 py-2">Status</th>
+          <th class="text-left px-4 py-2">When</th>
+          <th class="text-left px-4 py-2">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+        <tr class="border-t">
+          <td class="px-4 py-2 text-sm">{{ t.reference }}</td>
+          <td class="px-4 py-2">₹{{ t.amount }}</td>
+          <td class="px-4 py-2">{{ t.status }}</td>
+          <td class="px-4 py-2">{{ t.timestamp|date:"Y-m-d H:i" }}</td>
+          <td class="px-4 py-2">{{ t.description }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-4 py-2">No transactions found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "banking/base.html" %}
+{% block content %}
+<div class="max-w-3xl mx-auto p-6">
+  <div class="bg-white rounded-lg shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-blue-800 mb-6">Budget Settings</h2>
+    
+    <div class="mb-6">
+      <h3 class="text-lg font-semibold mb-2">Custom Items</h3>
+      <div class="flex items-center">
+        <label class="inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="customItemsToggle" class="sr-only peer" {% if enable_custom_items %}checked{% endif %}>
+          <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+          <span class="ml-3 text-sm font-medium text-gray-700">Enable custom items</span>
+        </label>
+      </div>
+      <p class="text-sm text-gray-500 mt-2">When enabled, you can add your own custom budget categories.</p>
+    </div>
+    
+    <div class="mb-6">
+      <h3 class="text-lg font-semibold mb-2">Currency</h3>
+      <select id="currencySelect" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+        <option value="$" {% if currency == '$' %}selected{% endif %}>$ (USD)</option>
+        <option value="€" {% if currency == '€' %}selected{% endif %}>€ (EUR)</option>
+        <option value="£" {% if currency == '£' %}selected{% endif %}>£ (GBP)</option>
+        <option value="¥" {% if currency == '¥' %}selected{% endif %}>¥ (JPY)</option>
+        <option value="A$" {% if currency == 'A$' %}selected{% endif %}>A$ (AUD)</option>
+        <option value="₹" {% if currency == '₹' %}selected{% endif %}>₹ (INR)</option>
+      </select>
+    </div>
+    
+    <div class="flex justify-end">
+      <a href="{% url 'budget_list' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded mr-2">Cancel</a>
+      <button id="saveSettings" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('customItemsToggle').addEventListener('change', function() {
+    fetch('{% url "toggle_custom_items" %}', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      console.log('Custom items setting updated:', data.enable_custom_items);
+    });
+  });
+  
+  document.getElementById('saveSettings').addEventListener('click', function() {
+    const selectedCurrency = document.getElementById('currencySelect').value;
+    
+    fetch('{% url "toggle_custom_items" %}', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        currency: selectedCurrency
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      console.log('Settings updated:', data);
+      window.location.href = '{% url "budget_list" %}';
+    });
+  });
+</script>
+{% endblock %}

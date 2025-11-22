@@ -1,0 +1,86 @@
+{% extends "banking/base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto p-6">
+  <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b-2 border-red-600 pb-2 inline-block">Transaction History</h2>
+  
+  {% if messages %}
+    <div class="mb-4">
+      {% for message in messages %}
+        <div class="p-3 {% if message.tags == 'success' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %} rounded">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  
+  {% if transactions %}
+    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          {% for txn in transactions %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %}">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ txn.timestamp|date:"M d, Y H:i" }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                {% if txn.sender.user == user %}
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                    Sent to {{ txn.recipient.user.username }}
+                  </span>
+                {% else %}
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                    Received from {{ txn.sender.user.username }}
+                  </span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm">
+                {% if txn.sender.user == user %}
+                  <span class="text-red-600">-₹{{ txn.amount }}</span>
+                {% else %}
+                  <span class="text-green-600">+₹{{ txn.amount }}</span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ txn.description|default:"--" }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                {% if txn.status == 'COMPLETED' %}
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                    Completed
+                  </span>
+                {% elif txn.status == 'PENDING' %}
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                    Pending
+                  </span>
+                {% else %}
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                    Failed
+                  </span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="bg-white p-6 rounded-lg shadow-md text-center">
+      <p class="text-gray-500">You don't have any transactions yet.</p>
+      <a href="{% url 'transfer' %}" class="mt-4 inline-block px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+        Make a Transfer
+      </a>
+    </div>
+  {% endif %}
+  
+  <div class="mt-6 text-center">
+    <a href="{% url 'transfer' %}" class="text-red-600 hover:underline">Make a New Transfer</a>
+  </div>
+</div>
+{% endblock %}

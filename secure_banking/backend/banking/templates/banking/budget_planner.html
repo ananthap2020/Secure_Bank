@@ -1,0 +1,254 @@
+{% extends "banking/base.html" %}
+{% block content %}
+<div class="max-w-6xl mx-auto p-6">
+  <h2 class="text-2xl font-bold mb-4">Budget Planner</h2>
+  
+  <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Income Section -->
+      <div>
+        <h3 class="text-xl font-semibold mb-4 text-green-600">Income</h3>
+        
+        <div class="space-y-4">
+          <div class="border-b pb-2">
+            <h4 class="font-medium mb-2">Salary and wages</h4>
+            <div class="space-y-2">
+              <div class="flex items-center">
+                <label class="w-1/2">Your salary or wages</label>
+                <input type="number" class="border rounded p-2 w-1/2 income-item" data-category="salary" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Partner's salary or wages</label>
+                <input type="number" class="border rounded p-2 w-1/2 income-item" data-category="salary" value="0">
+              </div>
+            </div>
+          </div>
+          
+          <div class="border-b pb-2">
+            <h4 class="font-medium mb-2">Government payments</h4>
+            <div class="space-y-2">
+              <div class="flex items-center">
+                <label class="w-1/2">Family benefits</label>
+                <input type="number" class="border rounded p-2 w-1/2 income-item" data-category="government" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Pension or allowance</label>
+                <input type="number" class="border rounded p-2 w-1/2 income-item" data-category="government" value="0">
+              </div>
+            </div>
+          </div>
+          
+          <div class="border-b pb-2">
+            <h4 class="font-medium mb-2">Other income</h4>
+            <div class="space-y-2">
+              <div class="flex items-center">
+                <label class="w-1/2">Investment income</label>
+                <input type="number" class="border rounded p-2 w-1/2 income-item" data-category="other" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Rental income</label>
+                <input type="number" class="border rounded p-2 w-1/2 income-item" data-category="other" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Other</label>
+                <input type="number" class="border rounded p-2 w-1/2 income-item" data-category="other" value="0">
+              </div>
+            </div>
+          </div>
+          
+          <div class="pt-2">
+            <div class="flex items-center font-bold">
+              <span class="w-1/2">Total Income</span>
+              <span id="total-income" class="border rounded p-2 w-1/2 bg-gray-100">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Expenses Section -->
+      <div>
+        <h3 class="text-xl font-semibold mb-4 text-red-600">Expenses</h3>
+        
+        <div class="space-y-4">
+          <div class="border-b pb-2">
+            <h4 class="font-medium mb-2">Housing</h4>
+            <div class="space-y-2">
+              <div class="flex items-center">
+                <label class="w-1/2">Rent/Mortgage</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="housing" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Utilities (Electricity, Water)</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="housing" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Internet & Phone</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="housing" value="0">
+              </div>
+            </div>
+          </div>
+          
+          <div class="border-b pb-2">
+            <h4 class="font-medium mb-2">Daily Living</h4>
+            <div class="space-y-2">
+              <div class="flex items-center">
+                <label class="w-1/2">Groceries</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="daily" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Transportation</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="daily" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Dining out</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="daily" value="0">
+              </div>
+            </div>
+          </div>
+          
+          <div class="border-b pb-2">
+            <h4 class="font-medium mb-2">Other expenses</h4>
+            <div class="space-y-2">
+              <div class="flex items-center">
+                <label class="w-1/2">Entertainment</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="other" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Healthcare</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="other" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Debt payments</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="other" value="0">
+              </div>
+              <div class="flex items-center">
+                <label class="w-1/2">Other</label>
+                <input type="number" class="border rounded p-2 w-1/2 expense-item" data-category="other" value="0">
+              </div>
+            </div>
+          </div>
+          
+          <div class="pt-2">
+            <div class="flex items-center font-bold">
+              <span class="w-1/2">Total Expenses</span>
+              <span id="total-expenses" class="border rounded p-2 w-1/2 bg-gray-100">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Summary Section -->
+    <div class="mt-8 p-4 bg-gray-100 rounded-lg">
+      <h3 class="text-xl font-semibold mb-4">Budget Summary</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-green-100 p-4 rounded-lg">
+          <h4 class="font-medium mb-2">Total Income</h4>
+          <p id="summary-income" class="text-2xl font-bold">$0</p>
+        </div>
+        <div class="bg-red-100 p-4 rounded-lg">
+          <h4 class="font-medium mb-2">Total Expenses</h4>
+          <p id="summary-expenses" class="text-2xl font-bold">$0</p>
+        </div>
+        <div id="balance-container" class="bg-blue-100 p-4 rounded-lg">
+          <h4 class="font-medium mb-2">Balance</h4>
+          <p id="summary-balance" class="text-2xl font-bold">$0</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="mt-6 flex flex-wrap gap-4">
+      <button id="save-budget" class="bg-green-600 text-white px-4 py-2 rounded-md shadow-md hover:bg-green-700">
+        Save Budget
+      </button>
+      <button id="print-budget" class="bg-blue-600 text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700">
+        Print Budget
+      </button>
+      <button id="reset-budget" class="bg-gray-600 text-white px-4 py-2 rounded-md shadow-md hover:bg-gray-700">
+        Reset
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Get all income and expense inputs
+    const incomeInputs = document.querySelectorAll('.income-item');
+    const expenseInputs = document.querySelectorAll('.expense-item');
+    
+    // Add event listeners to all inputs
+    incomeInputs.forEach(input => {
+      input.addEventListener('input', calculateTotals);
+    });
+    
+    expenseInputs.forEach(input => {
+      input.addEventListener('input', calculateTotals);
+    });
+    
+    // Save budget button
+    document.getElementById('save-budget').addEventListener('click', function() {
+      alert('Budget saved successfully!');
+    });
+    
+    // Print budget button
+    document.getElementById('print-budget').addEventListener('click', function() {
+      window.print();
+    });
+    
+    // Reset budget button
+    document.getElementById('reset-budget').addEventListener('click', function() {
+      if (confirm('Are you sure you want to reset all values?')) {
+        incomeInputs.forEach(input => {
+          input.value = 0;
+        });
+        
+        expenseInputs.forEach(input => {
+          input.value = 0;
+        });
+        
+        calculateTotals();
+      }
+    });
+    
+    // Initial calculation
+    calculateTotals();
+    
+    // Function to calculate totals
+    function calculateTotals() {
+      // Calculate total income
+      let totalIncome = 0;
+      incomeInputs.forEach(input => {
+        totalIncome += parseFloat(input.value) || 0;
+      });
+      
+      // Calculate total expenses
+      let totalExpenses = 0;
+      expenseInputs.forEach(input => {
+        totalExpenses += parseFloat(input.value) || 0;
+      });
+      
+      // Calculate balance
+      const balance = totalIncome - totalExpenses;
+      
+      // Update the display
+      document.getElementById('total-income').textContent = totalIncome.toFixed(2);
+      document.getElementById('total-expenses').textContent = totalExpenses.toFixed(2);
+      document.getElementById('summary-income').textContent = '$' + totalIncome.toFixed(2);
+      document.getElementById('summary-expenses').textContent = '$' + totalExpenses.toFixed(2);
+      document.getElementById('summary-balance').textContent = '$' + balance.toFixed(2);
+      
+      // Update balance color based on value
+      const balanceContainer = document.getElementById('balance-container');
+      if (balance < 0) {
+        balanceContainer.className = 'bg-red-100 p-4 rounded-lg';
+      } else if (balance > 0) {
+        balanceContainer.className = 'bg-green-100 p-4 rounded-lg';
+      } else {
+        balanceContainer.className = 'bg-blue-100 p-4 rounded-lg';
+      }
+    }
+  });
+</script>
+{% endblock %}

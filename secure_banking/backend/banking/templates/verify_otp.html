@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify OTP</title>
+</head>
+<body>
+    <h2>Enter OTP</h2>
+    <p>An OTP has been sent to your email. Please enter it below to complete your login.</p>
+    <form method="post">
+        {% csrf_token %}
+        <label for="otp_code">OTP:</label>
+        <input type="text" name="otp_code" id="otp_code" required>
+        <button type="submit">Verify</button>
+    </form>
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+</body>
+</html>
