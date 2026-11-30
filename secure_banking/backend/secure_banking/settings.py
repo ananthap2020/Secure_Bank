@@ -169,9 +169,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Use BCrypt as the default password hasher
+# Use BCrypt as the default password hasher, while still supporting Argon2 and PBKDF2 for existing accounts
 PASSWORD_HASHERS = [
     'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
     'django.contrib.auth.hashers.PBKDF2PasswordHasher',
     'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
 ]
